@@ -1,0 +1,107 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  lint-and-test:
+    name: Lint, Type-check & Test
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: pl_intel
+          POSTGRES_PASSWORD: change_me
+          POSTGRES_DB: pl_analytics
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      POSTGRES_USER: pl_intel
+      POSTGRES_PASSWORD: change_me
+      POSTGRES_DB: pl_analytics
+      POSTGRES_HOST: localhost
+      POSTGRES_PORT: 5432
+      FOOTBALL_DATA_API_KEY: dummy-key-for-ci
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install uv
+        run: pip install uv
+
+      - name: Install dependencies
+        run: uv pip install --system ".[dev]"
+
+      - name: Ruff — lint
+        run: ruff check src/ tests/
+
+      - name: Ruff — format check
+        run: ruff format --check src/ tests/
+
+      - name: mypy — type check
+        run: mypy src/pl_analytics --ignore-missing-imports
+
+      - name: pytest
+        run: pytest tests/ -v --cov=pl_analytics --cov-report=term-missing
+
+  dbt-compile:
+    name: dbt compile
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: pl_intel
+          POSTGRES_PASSWORD: change_me
+          POSTGRES_DB: pl_analytics
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      POSTGRES_USER: pl_intel
+      POSTGRES_PASSWORD: change_me
+      POSTGRES_DB: pl_analytics
+      POSTGRES_HOST: localhost
+      POSTGRES_PORT: 5432
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install uv
+        run: pip install uv
+
+      - name: Install dbt-postgres
+        run: uv pip install --system dbt-postgres
+
+      - name: dbt deps
+        run: dbt deps --project-dir dbt/ --profiles-dir dbt/
+
+      - name: dbt compile
+        run: dbt compile --project-dir dbt/ --profiles-dir dbt/

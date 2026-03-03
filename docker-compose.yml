@@ -1,0 +1,75 @@
+version: "3.9"
+
+x-dagster-env: &dagster-env
+  DAGSTER_POSTGRES_URL: postgresql://${POSTGRES_USER:-pl_intel}:${POSTGRES_PASSWORD:-change_me}@postgres:5432/${POSTGRES_DB:-pl_analytics}
+  PYTHONPATH: /app/src
+
+x-app-env: &app-env
+  FOOTBALL_DATA_API_KEY: ${FOOTBALL_DATA_API_KEY}
+  POSTGRES_USER: ${POSTGRES_USER:-pl_intel}
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me}
+  POSTGRES_DB: ${POSTGRES_DB:-pl_analytics}
+  POSTGRES_HOST: postgres
+  POSTGRES_PORT: 5432
+
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-pl_intel}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me}
+      POSTGRES_DB: ${POSTGRES_DB:-pl_analytics}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-pl_intel}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  dagster-webserver:
+    build: .
+    command: dagster-webserver -h 0.0.0.0 -p 3000 -w workspace.yaml
+    ports:
+      - "${DAGSTER_WEBSERVER_PORT:-3000}:3000"
+    environment:
+      <<: [*dagster-env, *app-env]
+    volumes:
+      - dagster_storage:/dagster_storage
+      - ./src:/app/src:ro
+      - ./dbt:/app/dbt:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  dagster-daemon:
+    build: .
+    command: dagster-daemon run -w workspace.yaml
+    environment:
+      <<: [*dagster-env, *app-env]
+    volumes:
+      - dagster_storage:/dagster_storage
+      - ./src:/app/src:ro
+      - ./dbt:/app/dbt:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  streamlit:
+    build: .
+    command: streamlit run dashboard/app.py --server.port 8501 --server.address 0.0.0.0
+    ports:
+      - "8501:8501"
+    environment:
+      <<: *app-env
+    volumes:
+      - ./dashboard:/app/dashboard:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
+  dagster_storage:

@@ -1,0 +1,52 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: public
+    description: "Raw tables written by Dagster ingestion assets"
+    tables:
+      - name: raw_matches
+        description: "Match results from football-data.org"
+        columns:
+          - name: match_id
+            tests: [not_null, unique]
+          - name: season
+            tests: [not_null]
+
+      - name: raw_standings
+        description: "League standings from football-data.org"
+        columns:
+          - name: season
+            tests: [not_null]
+          - name: team_id
+            tests: [not_null]
+
+      - name: raw_scorers
+        description: "Top scorers from football-data.org"
+        columns:
+          - name: player_id
+            tests: [not_null]
+          - name: season
+            tests: [not_null]
+
+      - name: raw_xg_matches
+        description: "Match-level xG data from understat"
+        columns:
+          - name: match_id
+            tests: [not_null]
+          - name: season
+            tests: [not_null]
+
+      - name: raw_xg_players
+        description: "Player-level xG data from understat"
+        columns:
+          - name: player_id
+            tests: [not_null]
+          - name: season
+            tests: [not_null]
+
+      - name: raw_match_stats
+        description: "Detailed match stats from football-data.co.uk"
+        columns:
+          - name: season
+            tests: [not_null]

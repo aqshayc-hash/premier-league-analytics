@@ -1,0 +1,61 @@
+version: 2
+
+models:
+  - name: stg_matches
+    description: "Cleaned match results — one row per finished match"
+    columns:
+      - name: match_id
+        tests: [not_null, unique]
+      - name: season
+        tests:
+          - not_null
+          - accepted_values:
+              values: ["2022", "2023", "2024"]
+      - name: result
+        tests:
+          - accepted_values:
+              values: ["H", "A", "D"]
+      - name: home_score
+        tests: [not_null]
+      - name: away_score
+        tests: [not_null]
+
+  - name: stg_standings
+    description: "League table standings"
+    columns:
+      - name: season
+        tests: [not_null]
+      - name: team_id
+        tests: [not_null]
+      - name: team_name
+        tests: [not_null]
+      - name: points
+        tests: [not_null]
+      - name: position
+        tests: [not_null]
+
+  - name: stg_scorers
+    description: "Top scorers per season"
+    columns:
+      - name: player_id
+        tests: [not_null]
+      - name: season
+        tests: [not_null]
+      - name: goals
+        tests: [not_null]
+
+  - name: stg_xg
+    description: "Match-level xG data"
+    columns:
+      - name: xg_match_id
+        tests: [not_null]
+      - name: season
+        tests: [not_null]
+
+  - name: stg_xg_players
+    description: "Player-level xG data"
+    columns:
+      - name: player_id
+        tests: [not_null]
+      - name: season
+        tests: [not_null]

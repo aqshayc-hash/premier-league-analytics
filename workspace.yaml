@@ -1,0 +1,4 @@
+load_from:
+  - python_module:
+      module_name: pl_analytics.dagster_definitions
+      working_directory: /app

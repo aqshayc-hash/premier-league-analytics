@@ -1,0 +1,50 @@
+version: 2
+
+models:
+  - name: mart_form_guide
+    description: "Current form string, PPG, and streak per team"
+    columns:
+      - name: team
+        tests: [not_null, unique]
+      - name: form_string
+        tests: [not_null]
+      - name: ppg_last5
+        tests: [not_null]
+
+  - name: mart_title_race
+    description: "Cumulative points by gameweek for top-6 teams"
+    columns:
+      - name: team
+        tests: [not_null]
+      - name: gameweek
+        tests: [not_null]
+      - name: cumulative_pts
+        tests: [not_null]
+
+  - name: mart_relegation
+    description: "Cumulative points by gameweek for bottom-6 teams"
+    columns:
+      - name: team
+        tests: [not_null]
+      - name: gameweek
+        tests: [not_null]
+      - name: cumulative_pts
+        tests: [not_null]
+
+  - name: mart_player_rankings
+    description: "Player goals/assists/xG rankings"
+    columns:
+      - name: player_name
+        tests: [not_null]
+      - name: goals
+        tests: [not_null]
+
+  - name: mart_season_summary
+    description: "Team season summary with xG overperformance"
+    columns:
+      - name: team_name
+        tests: [not_null]
+      - name: season
+        tests: [not_null]
+      - name: points
+        tests: [not_null]
