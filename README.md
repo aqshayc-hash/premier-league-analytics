@@ -1,3 +1,5 @@
+![CI](https://github.com/aqshayc-hash/premier-league-analytics/actions/workflows/ci.yml/badge.svg)
+
 # Premier League Intelligence
 
 A data engineering + analytics portfolio project powered by the modern DE stack:
